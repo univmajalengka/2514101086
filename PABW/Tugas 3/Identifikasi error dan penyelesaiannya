@@ -1,0 +1,48 @@
+LAPORAN TUGAS PRAKTIKUM PENGEMBANGAN APLIKASI BERBASIS WEB
+Menulis Kode Sesuai Guidelines dan Best Practices:
+Penanganan Error pada Aplikasi Pendaftaran Siswa
+Identifikasi Kesalahan, Analisis Error Message, dan Perbaikan Kode (HTML, PHP, & MySQL)
+
+-------------------------------------------------
+Nama    : Dhiya Hasbi Ramadhani
+NPM     : 2514101086
+Kelompok: 7
+------------------------------------------------
+
+1. Deteksi Error dan Cara Memperbaikinya
+A. Skrip Tabel Database (calon_siswa.sql)
+•	Temuan Kesalahan: 
+Nama tabel calon siswa dan kolom sekolah asal menggunakan spasi tanpa tanda backtick (`); penulisan AUTO INCREMENT dipisah spasi (seharusnya AUTO_INCREMENT); 
+kolom nama kehilangan tanda penutup backtick; penulisan latinl swedish_ci keliru; 
+klausa ENGINE InnoDB tidak menggunakan tanda sama dengan (=); serta AUTO INCREMENT $=13$ menyertakan karakter $ yang tidak sah.
+•	Cara Memperbaiki: 
+Menyeragamkan penamaan tabel dan kolom tanpa spasi (calon_siswa dan sekolah_asal), melengkapi tanda backtick yang hilang, mengubah menjadi AUTO_INCREMENT, 
+memperbaiki collation menjadi DEFAULT CHARSET=latin1 COLLATE=latin1_swedish_ci, serta menuliskan ENGINE=InnoDB dan AUTO_INCREMENT=13.
+
+B. Berkas Koneksi Basis Data (koneksi.php)
+•	Temuan Kesalahan: 
+Terdapat tanda penutup PHP (?>) di baris paling awal sebelum tag pembuka <?php sehingga tercetak sebagai teks biasa. Selain itu, 
+kata sandi bawaan "12345" tidak sesuai dengan pengaturan MySQL lokal yang umumnya kosong (""), dan perintah die(...) berada di luar blok if (!$db) 
+sehingga eksekusi program tetap terhenti meskipun koneksi berhasil.
+•	Cara Memperbaiki: 
+Menghapus tanda ?> di awal berkas, menyesuaikan kredensial basis data ($password = ""), 
+serta memindahkan perintah die("Gagal terhubung dengan database: " . mysqli_connect_error()); tepat ke dalam blok if (!$db).
+
+C. Berkas Pemrosesan Formulir (proses-pendaftaran-2.php)
+•	Temuan Kesalahan: 
+Variabel sekolah pada baris pengambilan data tidak diawali tanda dolar ($). Blok percabangan if ($query) dan else dibiarkan kosong, 
+sedangkan kedua perintah header('Location: ...') diletakkan di luar percabangan sehingga dijalankan berurutan tanpa henti. 
+Selain itu, die("Akses dilarang...") berada di luar cabang else milik if (isset($_POST['daftar'])), sehingga program selalu berhenti meski tombol Daftar ditekan.
+•	Cara Memperbaiki: 
+Menambahkan tanda $ menjadi $sekolah, mengamankan indeks $_POST dengan operator null coalescing (??), 
+menggunakan prepared statement (mysqli_prepare dan mysqli_stmt_bind_param) untuk mencegah SQL injection, 
+menempatkan logika hasil eksekusi di dalam percabangan if ($berhasil) dan else, serta memindahkan die("Akses dilarang...") ke dalam cabang else utama.
+
+D. Berkas Antarmuka Formulir (form-daftar.php)
+•	Temuan Kesalahan: 
+Deklarasi dokumen tertulis <DOCTYPE> (kurang tepat); elemen <title> ditempatkan di dalam <body> bukan <head>; tag <p> pada bagian pilihan agama terbuka dan 
+tertutup sebelum elemen <label> dan <select>; serta urutan penutup </form> dan </fieldset> bersilangan.
+•	Cara Memperbaiki: 
+Memperbaiki deklarasi menjadi <!DOCTYPE html>, memindahkan <title> ke dalam bagian <head>, merapikan pembungkus <p> pada pilihan agama, 
+menambahkan atribut required pada input wajib, dan menutup <fieldset> terlebih dahulu sebelum </form>.
+
